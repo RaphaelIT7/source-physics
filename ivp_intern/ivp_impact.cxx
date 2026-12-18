@@ -1964,7 +1964,7 @@ IVP_BOOL IVP_Impact_System::test_loop_all_pairs()
 		for ( int i = 1; i >= 0; i-- )
 		{
 			core = worst_impact_dist->tmp_contact_info->contact_core[i];
-			if ( core )
+			if ( core && !core->pinned )
 			{
 				if ( core_is_already_known_to_system( core ) == IVP_FALSE )
 				{
