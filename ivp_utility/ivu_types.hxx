@@ -378,7 +378,7 @@ inline void P_MEM_CLEAR_ARRAY( T ( &clss )[size], std::size_t elems )
 constexpr inline float P_FLOAT_EPS{ 1e-10f };
 // float resolution for numbers < 1.0
 constexpr inline float P_FLOAT_RES{ 1e-6f };
-constexpr inline float P_FLOAT_MAX{ 1e16f };
+constexpr inline float P_FLOAT_MAX{ 1e20f };
 
 #ifdef IVP_NO_DOUBLE
 #define IVP_PI                       3.14159265358979323846f /* pi */
@@ -391,11 +391,11 @@ constexpr inline float P_FLOAT_MAX{ 1e16f };
 #else
 constexpr inline double IVP_PI{ 3.14159265358979323846 };   /* pi */
 constexpr inline double IVP_PI_2{ 1.57079632679489661923 }; /* pi/2 */
-constexpr inline double P_DOUBLE_MAX{ 1e20 };
+constexpr inline double P_DOUBLE_MAX{ 1e101 };
 // double resolution for numbers < 1.0
 constexpr inline double P_DOUBLE_RES{ 1E-12 };
 constexpr inline double IVP_3D_SOLVER_NULLSTELLE_EPS{ 1e-8 };
-constexpr inline double P_DOUBLE_EPS{ 1e-10 };       // used for division checking
+constexpr inline double P_DOUBLE_EPS{ 1e-19 };       // used for division checking
 constexpr inline double P_MAX_WORLD_DOUBLE{ 10000 }; // max world koords
 #endif
 
@@ -403,7 +403,7 @@ constexpr inline float P_MAX_OBJECT_SIZE{ 1000.0f };
 // 10 mm min edge len of polygon objects
 constexpr inline float P_MIN_EDGE_LEN{ 0.01f };
 // effective IVP_DOUBLE resolution for world coords
-constexpr inline float P_RES_EPS{ /*P_MAX_WORLD_DOUBLE*/ 10000.0f * P_FLOAT_RES };
+constexpr inline double P_RES_EPS{ 1e-8 };
 
 void      ivp_srand( int seed );
 int       ivp_srand_read(); // dimhotepus: current generator state (was defined in ivu_types.cxx but never declared)

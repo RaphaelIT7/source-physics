@@ -23,7 +23,7 @@ struct hk_Car_Wheel_Constraint_Work
 #ifdef HK_ARCH_PPC
 	static inline void *operator new( size_t size, void *addr ) { return addr; }
 #else
-	static inline void *operator new( unsigned int size, void *addr )
+	static inline void *operator new( size_t size, void *addr )
 	{
 		return addr;
 	}
@@ -59,8 +59,8 @@ const hk_Car_Wheel_BP *bp )
 
 	m_perp_hinge_axis_Aos = hk_Vector3_Util::perp_vec( m_hinge_axis_os[1] );
 
-	m_suspension_limit.init_limit( bp->m_suspension_limit, 1.0f );
-	m_wheel_limit.init_limit( bp->m_wheel_limit, 1.0f );
+	m_suspension_limit.init_limit( bp->m_suspension_limit );
+	m_wheel_limit.init_limit( bp->m_wheel_limit );
 
 	{
 		hk_Rigid_Body *b0 = get_rigid_body( 0 );

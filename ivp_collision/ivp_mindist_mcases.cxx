@@ -924,8 +924,8 @@ IVP_Cache_Ledge_Point *m_cache_A, IVP_Cache_Ledge_Point *m_cache_B )
 			IVP_DOUBLE grad = Pm_P_Pmos.dot_product( tp_next_os ) - dist;
 			if ( grad > 0 )
 			{
-				IVP_DOUBLE i_len =
-				IVP_Inline_Math::isqrt_float( tp_next_os->quad_distance_to( Pm_Pmos ) );
+				IVP_DOUBLE i_len = IVP_Inline_Math::isqrt_float(
+				tp_next_os->quad_distance_to( Pm_Pmos ) + (IVP_DOUBLE)1e-18f );
 				grad *= i_len;
 				if ( grad > s_grad_max )
 				{ // search for greatest step to walk

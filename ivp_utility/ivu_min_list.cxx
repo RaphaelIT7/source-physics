@@ -149,7 +149,7 @@ IVP_U_MINLIST_INDEX IVP_U_Min_List::add( void                     *elem,
 
 	// dimhotepus: Added "first_element == UNUSED". min_value starts at
 	// IVP_U_MINLIST_MAXVALUE (1e10) but the assert above allows values up to
-	// P_FLOAT_MAX (1e16). A bigger value added to an empty list skipped this fast
+	// P_FLOAT_MAX (1e20). A bigger value added to an empty list skipped this fast
 	// path and then used elems[UNUSED] in release builds.
 	if ( first_element == IVP_U_MINLIST_UNUSED || value <= min_value )
 	{

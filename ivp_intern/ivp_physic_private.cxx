@@ -532,9 +532,28 @@ IVP_BOOL IVP_Core::revive_simulation_core()
 		r_obj->set_movement_state( IVP_MT_MOVING );
 	}
 
+	IVP_U_Float_Point speedbackup, rot_speedbackup;
+	speedbackup.set_to_zero();
+	rot_speedbackup.set_to_zero();
+
+	// keep the speed set before the first simulation
+	const bool bFirstRevive = ( time_of_last_psi.get_seconds() == 0.0 );
+
+	if ( bFirstRevive )
+	{
+		speedbackup = speed;
+		rot_speedbackup = rot_speed;
+	}
+
 	core->init_core_for_simulation();
 	IVP_Event_Sim es( environment, environment->get_next_PSI_time() - environment->get_current_time() );
 	core->calc_next_PSI_matrix_zero_speed( &es );
+
+	if ( bFirstRevive )
+	{
+		speed = speedbackup;
+		rot_speed = rot_speedbackup;
+	}
 
 	// @@@ hack, go back to last PSI at wakeup at PSI ( satisfy init_PSI )
 

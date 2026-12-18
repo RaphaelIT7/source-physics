@@ -13,7 +13,7 @@ IVP_Range_Manager::IVP_Range_Manager( IVP_Environment *env,
 	look_ahead_min_distance_world = 0.5f;  // [m]
 	look_ahead_max_distance_world = 15.0f; // [m]
 	look_ahead_min_seconds_world =
-	0.1f; // [s] this is real min assert(look_ahead_min_seconds >
+	0.06f; // [s] this is real min assert(look_ahead_min_seconds >
 		  // 2*environment->get_delta_PSI_time())
 
 	look_ahead_time_intra = 0.5f; // seconds
@@ -22,7 +22,7 @@ IVP_Range_Manager::IVP_Range_Manager( IVP_Environment *env,
 	look_ahead_min_distance_intra = 0.8f;  // [m]
 	look_ahead_max_distance_intra = 10.0f; // [m]
 	look_ahead_min_seconds_intra =
-	0.1f; // [s] this is real min assert(look_ahead_min_seconds >
+	0.06f; // [s] this is real min assert(look_ahead_min_seconds >
 		  // 2*environment->get_delta_PSI_time())
 }
 

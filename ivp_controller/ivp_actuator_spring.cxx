@@ -382,6 +382,11 @@ IVP_Event_Sim *es, IVP_U_Vector< IVP_Core > * /*core_list*/ )
 	impulse_vector_ws.set_multiple( &dir_ws, impulse );
 	pc1->async_push_core_ws( &pos1_ws, &impulse_vector_ws );
 
+	if ( !pc1->objects.element_at( 0 )->get_first_friction_synapse() )
+	{
+		impulse_clipped *= 0.1f;
+	}
+
 	impulse_vector_ws.set_multiple( &dir_ws, impulse_clipped );
 	pc0->async_push_core_ws( &pos0_ws, &impulse_vector_ws );
 }

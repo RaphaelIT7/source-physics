@@ -48,7 +48,8 @@
 
 IVP_Mindist_Settings ivp_mindist_settings;
 
-void IVP_Mindist_Settings::set_collision_tolerance( IVP_DOUBLE t )
+void IVP_Mindist_Settings::set_collision_tolerance( IVP_DOUBLE t,
+                                                    IVP_DOUBLE gravLength )
 {
 	real_coll_dist = 0.1f * t;
 
@@ -66,7 +67,7 @@ void IVP_Mindist_Settings::set_collision_tolerance( IVP_DOUBLE t )
 
 	speed_after_keeper_dist = IVP_Inline_Math::ivp_sqrtf(
 	2.0f * ( keeper_dist - min_coll_dists ) *
-	9.81f ); // speed when falling down from keeper dist to coll dist
+	gravLength ); // speed when falling down from keeper dist to coll dist
 	distance_keepers_safety =
 	0.01f *
 	t; // safety gap, when surpassed, mindist doesnt appear in complex
@@ -86,7 +87,7 @@ IVP_DOUBLE base )
 
 IVP_Mindist_Settings::IVP_Mindist_Settings()
 {
-	set_collision_tolerance( 0.01f );
+	set_collision_tolerance( 0.01f, 9.81f );
 	set_event_queue_min_delta_time_base( 1.0f );
 	max_spawned_mindist_count = 1000;
 }
@@ -940,9 +941,8 @@ void IVP_Mindist_Manager::recheck_ov_element( IVP_Real_Object *object )
 			if ( obj0->friction_core == obj1->friction_core )
 				continue;
 
-			if ( ( obj0->get_core()->pinned && obj1->get_core()->pinned ) ||
-			     ( obj0->get_core()->pinned && obj1->get_core()->physical_unmoveable ) ||
-			     ( obj0->get_core()->physical_unmoveable && obj1->get_core()->pinned ) )
+			if ( ( obj0->get_core()->pinned || obj0->get_core()->physical_unmoveable ) &&
+			     ( obj1->get_core()->pinned || obj1->get_core()->physical_unmoveable ) )
 				continue;
 
 			if ( coll_filter->check_objects_for_collision_detection( obj0, obj1 ) ==
@@ -1553,6 +1553,13 @@ void IVP_Mindist::create_cp_in_advance_pretension( IVP_Real_Object *robject,
 			&world_friction_vec );
 			new_cp->span_friction_s[0] = s1;
 			new_cp->span_friction_s[1] = s2;
+
+			IVP_Real_Object *pivp = get_sorted_synapse( 1 )->l_obj;
+			IVP_ASSERT( pivp != robject );
+			if ( pivp->get_movement_state() == IVP_MT_NOT_SIM )
+			{
+				pivp->ensure_in_simulation_now();
+			}
 		}
 
 		robject->environment->sim_unit_mem->end_memory_transaction();

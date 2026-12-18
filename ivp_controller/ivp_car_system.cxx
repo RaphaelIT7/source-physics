@@ -250,7 +250,7 @@ IVP_COORDINATE_INDEX idx_z )
 {
 	// return (IVP_FLOAT)car_body->get_geom_center_speed();
 	IVP_U_Float_Point *vec_ws;
-	vec_ws = &car_body->get_core()->speed;
+	vec_ws = &car_body->get_core()->delta_world_f_core_psis;
 	// works well as we do not use merged cores
 	const IVP_U_Matrix *mat_ws = car_body->get_core()->get_m_world_f_core_PSI();
 	IVP_U_Point         orientation;
@@ -432,10 +432,10 @@ IVP_Environment *env, IVP_Template_Car_System *templ )
 	IVP_U_Float_Point hp;
 	hp.set_to_zero();
 	hp.k[cs_car->x_idx] = 1.0f;
-	anchor_left_template.set_anchor_position_os( car_body, &hp );
+	anchor_left_template.set_anchor_position_cs( car_body, &hp );
 
 	hp.k[cs_car->x_idx] = -1.0f;
-	anchor_right_template.set_anchor_position_os( car_body, &hp );
+	anchor_right_template.set_anchor_position_cs( car_body, &hp );
 
 	torque_template.anchors[0] = &anchor_left_template;
 	torque_template.anchors[1] = &anchor_right_template;
@@ -673,7 +673,7 @@ void IVP_Car_System_Real_Wheels::activate_booster( IVP_FLOAT thrust,
                                                    IVP_FLOAT delay )
 {
 	// Do we have an booster?
-	if ( booster_actuator[0] )
+	if ( booster_actuator[0] && thrust != 0.0f )
 		return;
 
 	// Booster not ready yet.
@@ -682,7 +682,10 @@ void IVP_Car_System_Real_Wheels::activate_booster( IVP_FLOAT thrust,
 
 	// Ignite booster by adding an actuator force to the car body
 	float gravity = environment->get_gravity()->real_length();
-	set_booster_acceleration( thrust * gravity );
+	if ( thrust != 0.0f )
+	{
+		set_booster_acceleration( thrust * gravity );
+	}
 
 	// seconds
 	booster_seconds_to_go = duration;
@@ -794,6 +797,13 @@ IVP_Environment * )
 	delete this;
 }
 
+void IVP_Car_System_Real_Wheels::event_object_deleted( IVP_Event_Object * )
+{
+	// car constraint solver will delete itself at this point
+	car_constraint_solver = nullptr;
+	delete this;
+}
+
 IVP_FLOAT IVP_Car_System::calc_ackerman_angle( IVP_FLOAT alpha, IVP_FLOAT dx,
                                                IVP_FLOAT dz )
 {
@@ -842,5 +852,14 @@ const IVP_CarSystemDebugData_t &carSystemDebugData )
 void IVP_Car_System_Real_Wheels::GetCarSystemDebugData(
 IVP_CarSystemDebugData_t &carSystemDebugData )
 {
-	return;
+	const IVP_U_Matrix *pMatrix = car_body->get_core()->get_m_world_f_core_PSI();
+	pMatrix->vmult4( &car_act_powerslide_back->get_actuator_anchor( 0 )->core_pos,
+	                 &carSystemDebugData.backActuatorLeft );
+	pMatrix->vmult4( &car_act_powerslide_back->get_actuator_anchor( 1 )->core_pos,
+	                 &carSystemDebugData.backActuatorRight );
+
+	pMatrix->vmult4( &car_act_powerslide_front->get_actuator_anchor( 0 )->core_pos,
+	                 &carSystemDebugData.frontActuatorLeft );
+	pMatrix->vmult4( &car_act_powerslide_front->get_actuator_anchor( 1 )->core_pos,
+	                 &carSystemDebugData.frontActuatorRight );
 }

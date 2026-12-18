@@ -89,6 +89,8 @@ public:
 	}
 
 	int get_synapse_check_count( IVP_Environment *pEnvironment );
+	int too_many_synapses_checked_error_get_additional(
+	IVP_Environment *pEnvironment, int checked );
 
 protected:
 	IVP_Hull_Manager();

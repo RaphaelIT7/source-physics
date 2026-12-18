@@ -92,7 +92,12 @@ IVP_Real_Object *obj0, IVP_Real_Object *obj1, IVP_DOUBLE speed_change )
 	if ( IVP_MTIS_SIMULATED( core0->movement_state ) && !core0->pinned )
 	{
 		IVP_U_Float_Point p0;
-		p0.set_multiple( &vec01, -speed_change * core0->get_mass() );
+		float             massFactor = core0->get_mass();
+		if ( !core1->pinned )
+		{
+			massFactor = core1->get_mass() < massFactor ? core1->get_mass() : massFactor;
+		}
+		p0.set_multiple( &vec01, -speed_change * massFactor );
 		obj0->async_push_object_ws( &m_world_f_core0->vv, &p0 );
 		IVP_U_Float_Point rot_speed_object( -d_time, 0, 0 );
 		obj0->async_add_rot_speed_object_cs( &rot_speed_object );
@@ -101,7 +106,12 @@ IVP_Real_Object *obj0, IVP_Real_Object *obj1, IVP_DOUBLE speed_change )
 	if ( IVP_MTIS_SIMULATED( core1->movement_state ) && !core1->pinned )
 	{
 		IVP_U_Float_Point p1;
-		p1.set_multiple( &vec01, speed_change * core1->get_mass() );
+		float             massFactor = core1->get_mass();
+		if ( !core0->pinned )
+		{
+			massFactor = core0->get_mass() < massFactor ? core0->get_mass() : massFactor;
+		}
+		p1.set_multiple( &vec01, speed_change * massFactor );
 		obj1->async_push_object_ws(
 		&m_world_f_core1->vv,
 		&p1 ); // PiMoN: was m_world_f_core0, but this is a bug in Valve's code
@@ -158,8 +168,12 @@ void IVP_Anomaly_Manager::inter_penetration( IVP_Mindist     *mindist,
 
 	// now my_objects[swapped] is unmoveable and has a polygonal ledge
 	IVP_Real_Object    *moving_obj = my_objects[1 - swapped];
+	IVP_Core           *moving_core = moving_obj->get_core();
 	IVP_U_Point         world_pos_moving;
 	const IVP_U_Matrix *world_mat;
+	if ( !IVP_MTIS_SIMULATED( moving_core->movement_state ) )
+		return;
+
 	world_mat = moving_obj->get_core()->get_m_world_f_core_PSI();
 	world_pos_moving.set( &world_mat->vv );
 
@@ -210,8 +224,12 @@ void IVP_Anomaly_Manager::inter_penetration( IVP_Mindist     *mindist,
 	IVP_U_Float_Point world_push_vec;
 	world_push_vec.set( &world_push_dir );
 
-	IVP_Core *moving_core = moving_obj->get_core();
-	if ( IVP_MTIS_SIMULATED( moving_core->movement_state ) )
+	// don't stack pushes when the speed already moves it in the push direction
+	IVP_U_Float_Point destSpeed;
+	destSpeed.add_multiple( &moving_core->delta_world_f_core_psis,
+	                        &moving_core->speed_change, 1.0f );
+	float currentSpeed = destSpeed.dot_product( &world_push_vec );
+	if ( currentSpeed < speed_change * 0.1f )
 	{
 		world_push_vec.mult( speed_change );
 		moving_obj->async_add_speed_object_ws( &world_push_vec );
@@ -244,6 +262,18 @@ IVP_FLOAT IVP_Anomaly_Manager::get_push_speed_penetration( IVP_Real_Object *obj0
 
 IVP_BOOL IVP_Anomaly_Manager::max_collisions_exceeded_check_freezing(
 IVP_Anomaly_Limits *, IVP_Core * )
+{
+	return IVP_TRUE;
+}
+
+int IVP_Anomaly_Manager::max_collision_checks_exceeded( int )
+{
+	// stop checking by default
+	return 0;
+}
+
+IVP_BOOL IVP_Anomaly_Manager::max_contacts_exceeded_check_freezing( IVP_Core **,
+                                                                    int )
 {
 	return IVP_TRUE;
 }

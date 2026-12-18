@@ -89,7 +89,7 @@ IVP_Simulation_Unit *sim_unit_not_destroy, IVP_BOOL call_recalc_svals )
 		{
 			*associated_fs = fr_info0->l_friction_system;
 			*having_new = IVP_FALSE;
-			if ( call_recalc_svals )
+			if ( call_recalc_svals && friction_dist )
 			{
 				friction_dist->recalc_friction_s_vals();
 				friction_dist->read_materials_for_contact_situation(
@@ -1808,7 +1808,7 @@ IVP_Friction_Core_Pair *new_pair )
 
 void IVP_Impact_System::synchronize_core_for_impact_system( IVP_Core *new_core )
 {
-	if ( IVP_MTIS_SIMULATED( new_core->movement_state ) )
+	if ( IVP_MTIS_SIMULATED( new_core->movement_state ) && !new_core->pinned )
 	{
 		new_core->synchronize_with_rot_z();
 	}

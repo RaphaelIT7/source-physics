@@ -272,7 +272,7 @@ IVP_DOUBLE IVP_SurMan_PS_Plane::get_area_size()
 	return sum;
 }
 
-IVP_DOUBLE IVP_SurMan_PS_Plane::get_qlen_of_all_edges()
+IVP_DOUBLE IVP_SurMan_PS_Plane::get_len_of_all_edges()
 {
 	IVP_DOUBLE sum = 0.0;
 	for ( int i = 0; i < points.len(); i++ )
@@ -280,7 +280,7 @@ IVP_DOUBLE IVP_SurMan_PS_Plane::get_qlen_of_all_edges()
 		int          in = ( i + 1 ) % points.len();
 		IVP_U_Point *a = points.element_at( i );
 		IVP_U_Point *b = points.element_at( in );
-		sum += a->quad_distance_to( b );
+		sum += IVP_Inline_Math::ivp_sqrtf( a->quad_distance_to( b ) );
 	}
 	return sum;
 }
@@ -362,7 +362,7 @@ char *use_list )
 		}
 		// check area size of facet
 		IVP_DOUBLE area_sum = plane->get_area_size();
-		IVP_DOUBLE qedge_sum = plane->get_qlen_of_all_edges();
+		IVP_DOUBLE edge_sum = plane->get_len_of_all_edges();
 
 		// swap area
 		if ( area_sum < 0 )
@@ -373,8 +373,7 @@ char *use_list )
 			// point_indizes.reverse();
 		}
 
-		if ( area_sum <
-		     0.5 * P_MIN_EDGE_LEN * IVP_Inline_Math::ivp_sqrtf( qedge_sum ) )
+		if ( area_sum < 0.5 * P_MIN_EDGE_LEN * edge_sum )
 		{
 			// degenarete area -> find and delete interior point
 			// search point which is farest from point 0
@@ -505,6 +504,7 @@ IVP_U_Vector< IVP_U_Point > *points_in )
 		for ( int i = 0; i < points_in->len(); i++ )
 		{
 			IVP_U_Point *p = points_in->element_at( i );
+			p->hesse_val = 0.0f;
 			IVP_U_Point *found_point = point_hash.find_point( p );
 			if ( found_point )
 			{
@@ -550,7 +550,7 @@ IVP_U_Vector< IVP_U_Point > *points_in )
 	for ( IVP_DOUBLE random_eps = 1e-12f; random_eps < 0.02f; )
 	{
 		snprintf( flags, sizeof( flags ),
-		          "qhull Qs Pp C-0 W1e-14 E1.0e-18" ); // "qhull QbB Pp"
+		          "qhull Qs Pp C-0 W1e-14 E1.0e-6" ); // "qhull QbB Pp"
 		int exitcode = 0;
 		if ( try_unjumbled )
 		{
@@ -601,7 +601,9 @@ IVP_U_Vector< IVP_U_Point > *points_in )
 				// get discarded by qhull)
 				for ( int i = 0; i < points.len(); i++ )
 				{
-					point_hash.add_point( points.element_at( i ) );
+					IVP_U_Point *pointIn = points.element_at( i );
+					pointIn->hesse_val = 0.0;
+					point_hash.add_point( pointIn );
 				}
 			}
 
@@ -613,11 +615,13 @@ IVP_U_Vector< IVP_U_Point > *points_in )
 				// cycle through the compact ledge points, find the corresponding point
 				// in the hash and copy the extra data (hesse_val) value to the compact
 				// point
+				// hash needs IVP_U_Points (doubles), compact poly points hold floats
+				IVP_U_Point searchKey;
 				for ( int i = 0; i < compact_ledge_num_points; i++ )
 				{
 					IVP_Compact_Poly_Point *cpp = &( ( res->get_point_array() )[i] );
-					IVP_U_Point            *associated_point =
-					point_hash.find_point( reinterpret_cast< IVP_U_Point * >( cpp ) );
+					searchKey.set( cpp );
+					IVP_U_Point *associated_point = point_hash.find_point( &searchKey );
 
 					if ( associated_point )
 					{

@@ -206,6 +206,7 @@ IVP_MRC_TYPE IVP_Mindist::recalc_invalid_mindist()
 
 	IVP_Mindist_Minimize_Solver mms( this );
 	mms.P_Finish_Counter = 0; // create hash instantly
+	int pierce_counter = 0;
 
 	while ( 1 )
 	{
@@ -223,6 +224,11 @@ IVP_MRC_TYPE IVP_Mindist::recalc_invalid_mindist()
 			{
 				// find best triangle on opposite of convex object
 				mms.pierce_mindist();
+				// retry, a bad initial guess (wrong side) can touch a fresh phantom
+				if ( ++pierce_counter < IVP_MAX_PIERCINGS )
+				{
+					continue;
+				}
 				// case ENDLESS must follow!
 				[[fallthrough]];
 			}

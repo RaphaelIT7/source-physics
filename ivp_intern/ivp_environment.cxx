@@ -1069,11 +1069,9 @@ void IVP_Environment::simulate_psi( IVP_Time /*psi_time*/ )
 }
 
 void IVP_Environment::set_global_collision_tolerance(
-IVP_DOUBLE tolerance, [[maybe_unused]] IVP_DOUBLE gravity_length )
+IVP_DOUBLE tolerance, IVP_DOUBLE gravity_length )
 {
-	ivp_mindist_settings.set_collision_tolerance( tolerance );
-	// CRACK - lol. according to both IDA and Ghidra, nothing is done with
-	// gravity_length
+	ivp_mindist_settings.set_collision_tolerance( tolerance, gravity_length );
 }
 
 IVP_FLOAT IVP_Environment::get_global_collision_tolerance()
