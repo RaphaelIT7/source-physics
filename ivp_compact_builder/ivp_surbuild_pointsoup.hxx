@@ -95,7 +95,7 @@ class IVP_SurfaceBuilder_Pointsoup
 	friend class IVP_SurfaceBuilder_Q12;
 
 protected:
-	static IVP_Compact_Ledge *single_tri_ledge;
+	static thread_local IVP_Compact_Ledge *single_tri_ledge;
 	// internal methods
 	static int get_offset_from_pointlist( IVP_Template_Point *points, int length,
 	                                      IVP_U_Point *point );

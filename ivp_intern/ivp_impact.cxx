@@ -1439,8 +1439,8 @@ IVP_Impact_Solver_Long_Term *info )
 	this->real_friction_factor = mtlm->get_friction_factor( info );
 }
 
-extern IVP_Mindist *g_pCurrentMindist;
-extern bool         g_fDeferDeleteMindist;
+extern thread_local IVP_Mindist *g_pCurrentMindist;
+extern thread_local bool         g_fDeferDeleteMindist;
 // assert:	recalc_mindist 	called
 // assert:	mindist of EXACT
 // actions perform the impact of two real (!) objects with all !!! side effects

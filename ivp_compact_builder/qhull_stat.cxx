@@ -17,7 +17,7 @@
 #if qh_QHpointer
 qhstatT *qh_qhstat = NULL; /* global data structure */
 #else
-qhstatT qh_qhstat; /* add "={0}" if this causes a compiler error */
+thread_local qhstatT qh_qhstat; /* add "={0}" if this causes a compiler error */
 #endif
 
 /*========== functions in alphabetic order ================*/

@@ -205,8 +205,8 @@ void hk_Spatial_Matrix::set_identity()
 void hk_Spatial_Matrix::gausse_siedel_solve( hk_real A[][6], int dim, hk_real *x,
                                              hk_real *b )
 {
-	static int *order;
-	static int  order_size = 0;
+	static thread_local int *order;
+	static thread_local int  order_size = 0;
 
 	hk_real max_pivot, factor;
 	int     elimcol, elimrow, check_pivot, backcol, backrow, target_row, target_col;

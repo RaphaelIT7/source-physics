@@ -9,6 +9,8 @@
 #include <ctime>
 #endif
 
+#include <mutex>
+
 #if defined( PSXII )
 #include <libcdvd.h>
 #define NULL 0
@@ -62,6 +64,14 @@
 #if !defined( IVP_VERSION_SDK )
 #error "You have to define IVP_VERSION_SDK"
 #endif
+
+// RaphaelIT7: Environments may be created and destroyed on different threads
+static std::mutex s_EnvironmentListMutex;
+
+static const bool s_InitSolverTables = (
+	IVP_Mindist_Minimize_Solver::init_mms_function_table(),
+	IVP_Mindist_Event_Solver::init_mim_function_table(),
+	true );
 
 IVP_Freeze_Manager::IVP_Freeze_Manager()
 {
@@ -136,6 +146,7 @@ IVP_Environment::IVP_Environment( IVP_Environment_Manager     *manager,
 		IVP_U_Point temp_grav( 0.0f, 9.83f, 0.0f );
 		set_gravity( &temp_grav );
 		standard_gravity_controller->grav_vec.set( &temp_grav );
+		std::lock_guard<std::mutex> lock( s_EnvironmentListMutex );
 		manager->environments.add( this );
 	}
 
@@ -195,9 +206,6 @@ IVP_Environment::IVP_Environment( IVP_Environment_Manager     *manager,
 
 	integrated_energy_damp =
 		IVP_Inline_Math::ivp_expf( IVP_FLOAT( log( 0.9f ) ) * get_delta_PSI_time() );
-
-	IVP_Mindist_Minimize_Solver::init_mms_function_table();
-	IVP_Mindist_Event_Solver::init_mim_function_table();
 
 	this->auth_costumer_name = p_strdup( company_name );
 	this->auth_costumer_code = auth_code;
@@ -301,7 +309,10 @@ IVP_Environment::~IVP_Environment()
 	P_DELETE( cache_object_manager );
 	P_FREE( auth_costumer_name );
 
-	environment_manager->environments.remove( this );
+	{
+		std::lock_guard<std::mutex> lock( s_EnvironmentListMutex );
+		environment_manager->environments.remove( this );
+	}
 	this->delete_draw_vector_debug();
 
 	// dimhotepus: Reset magic so double destruction will not be done.

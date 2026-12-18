@@ -6,9 +6,9 @@
 	0.01 // some other eps depend on it
 		 // distance in m for physical collision epsilon
 
-extern IVP_DOUBLE P_Pop_Eps;
-extern IVP_DOUBLE P_Pop_Scal_Eps;
-extern IVP_DOUBLE P_Pop_Too_Flat_Eps;
+extern thread_local IVP_DOUBLE P_Pop_Eps;
+extern thread_local IVP_DOUBLE P_Pop_Scal_Eps;
+extern thread_local IVP_DOUBLE P_Pop_Too_Flat_Eps;
 
 class IVP_Triangle;
 class IVP_Poly_Point;

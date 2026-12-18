@@ -539,7 +539,7 @@ typedef struct qhstatT qhstatT;
 extern qhstatT *qh_qhstat;
 #else
 #define qhstat qh_qhstat.
-extern qhstatT qh_qhstat;
+extern thread_local qhstatT qh_qhstat;
 #endif
 struct qhstatT
 {

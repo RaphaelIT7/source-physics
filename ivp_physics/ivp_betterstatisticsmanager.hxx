@@ -142,6 +142,7 @@ private:
 public:
 	// temporary data
 	IVP_BOOL update_delayed;
+	IVP_DOUBLE time_of_last_update;
 
 	// global data
 	IVP_DOUBLE update_interval;

@@ -47,7 +47,7 @@ static inline IVP_BOOL sphere_overlaps_sphere_d( IVP_U_Point       *pos1,
 		return IVP_TRUE;
 }
 
-static IVP_BOOL found_valid_sphere_node = IVP_FALSE;
+static thread_local IVP_BOOL found_valid_sphere_node = IVP_FALSE;
 
 static inline void sphere_against_ledgetree_node(
 const IVP_Compact_Ledgetree_Node *cln, IVP_U_Point *query_pos,

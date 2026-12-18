@@ -398,7 +398,7 @@ typedef struct qhT qhT;
 extern qhT *qh_qh; /* allocated in global.c */
 #else
 #define qh qh_qh.
-extern qhT qh_qh;
+extern thread_local qhT qh_qh;
 #endif
 
 struct qhT

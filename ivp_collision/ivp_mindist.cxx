@@ -51,6 +51,12 @@ IVP_Mindist_Settings ivp_mindist_settings;
 void IVP_Mindist_Settings::set_collision_tolerance( IVP_DOUBLE t,
                                                     IVP_DOUBLE gravLength )
 {
+	if ( t == last_tolerance && gravLength == last_gravity_length )
+		return;
+
+	last_tolerance = t;
+	last_gravity_length = gravLength;
+
 	real_coll_dist = 0.1f * t;
 
 	min_coll_dists = real_coll_dist + 0.9f * t;
@@ -125,8 +131,8 @@ IVP_Mindist::IVP_Mindist( IVP_Environment *my_env, IVP_Collision_Delegator *del 
 	my_env->get_statistic_manager()->mindists_generated++;
 }
 
-IVP_Mindist *g_pCurrentMindist = NULL;
-bool         g_fDeferDeleteMindist = false;
+thread_local IVP_Mindist *g_pCurrentMindist = NULL;
+thread_local bool         g_fDeferDeleteMindist = false;
 
 IVP_Time_Event::~IVP_Time_Event() {}
 
@@ -1204,7 +1210,7 @@ IVP_BOOL allow_hull_conversion, IVP_MINDIST_EVENT_HINT event_hint )
 	if ( coll_dist_selector > 0 )
 	{
 		// decrease collision distance
-		static int count = 0;
+		static thread_local int count = 0;
 		if ( count++ > 2 )
 		{
 			coll_dist_selector -= 1;

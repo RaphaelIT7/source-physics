@@ -696,7 +696,7 @@ IVP_U_Vector< IVP_U_Point > *points_in )
 	return res;
 }
 
-IVP_Compact_Ledge *IVP_SurfaceBuilder_Pointsoup::single_tri_ledge = NULL;
+thread_local IVP_Compact_Ledge *IVP_SurfaceBuilder_Pointsoup::single_tri_ledge = NULL;
 
 void IVP_SurfaceBuilder_Pointsoup::cleanup()
 {

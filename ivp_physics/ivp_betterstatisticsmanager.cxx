@@ -280,7 +280,6 @@ void IVP_BetterStatisticsmanager::set_simulation_time( IVP_DOUBLE time )
 {
 	this->simulation_time = time;
 
-	static IVP_DOUBLE time_of_last_update = 0.0;
 	if ( ( simulation_time - time_of_last_update ) < this->update_interval )
 	{
 		this->update_delayed = IVP_TRUE;
@@ -355,6 +354,7 @@ IVP_BetterStatisticsmanager::IVP_BetterStatisticsmanager()
 	this->enabled = IVP_TRUE;
 	this->update_interval = 1.0;
 	this->update_delayed = IVP_TRUE;
+	this->time_of_last_update = 0.0;
 	this->simulation_time = 0;
 
 	return;

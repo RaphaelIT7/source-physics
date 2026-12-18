@@ -33,9 +33,9 @@ int n_physical_pops = -1;
 #define P_CROSS_EPS_QUAD          ( P_CROSS_EPS * P_CROSS_EPS )
 
 /*** GLOBALS ***/
-IVP_DOUBLE P_Pop_Eps;
-IVP_DOUBLE P_Pop_Scal_Eps;
-IVP_DOUBLE P_Pop_Too_Flat_Eps;
+thread_local IVP_DOUBLE P_Pop_Eps;
+thread_local IVP_DOUBLE P_Pop_Scal_Eps;
+thread_local IVP_DOUBLE P_Pop_Too_Flat_Eps;
 
 /*** METHODS AND SUBS ***/
 int IVP_Poly_Point::point_num()

@@ -80,7 +80,7 @@ typedef size_t ptr_intT;
    contents of qhmem.
 */
 typedef struct qhmemT qhmemT;
-extern qhmemT         qhmem;
+extern thread_local qhmemT qhmem;
 
 struct qhmemT
 {                      /* global memory management variables */
