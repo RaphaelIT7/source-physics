@@ -60,6 +60,8 @@ public:
    *******************************************************************************/
 	IVP_SURBUILD_LEDGE_SOUP_MERGE_POINT_TYPES merge_points;
 
+	IVP_BOOL use_fast_approximate_inertia_tensor;
+
 	IVP_Template_Surbuild_LedgeSoup()
 	{
 		force_convex_hull = HK_NULL;
@@ -71,6 +73,7 @@ public:
 #else
 		merge_points = IVP_SLMP_NO_MERGE;
 #endif
+		use_fast_approximate_inertia_tensor = IVP_FALSE;
 	}
 };
 

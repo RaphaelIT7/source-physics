@@ -1761,8 +1761,16 @@ void IVP_SurfaceBuilder_Ledge_Soup::insert_radius_in_compact_surface()
 {
 	IVP_U_Point mass_center;
 	IVP_U_Point rotation_inertia;
-	IVP_Rot_Inertia_Solver::calc_mass_center_and_rotation_inertia(
-	this->compact_surface, &mass_center, &rotation_inertia );
+	if ( parameters->use_fast_approximate_inertia_tensor )
+	{
+		IVP_Rot_Inertia_Solver::calc_approximate_mass_center_and_rotation_inertia(
+		this->compact_surface, &mass_center, &rotation_inertia );
+	}
+	else
+	{
+		IVP_Rot_Inertia_Solver::calc_mass_center_and_rotation_inertia(
+		this->compact_surface, &mass_center, &rotation_inertia );
+	}
 
 	IVP_DOUBLE mass_radius, mass_radius_dev;
 	IVP_CLS.calc_radius_to_given_center( this->compact_surface, &mass_center,
