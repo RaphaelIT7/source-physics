@@ -1385,7 +1385,7 @@ void IVP_Contact_Point::get_material_info( IVP_Material *( &mtl )[2] )
 		{
 			IVP_Environment *env = get_synapse( 0 )->get_object()->get_environment();
 			mtl[k] = env->get_material_manager()->get_material_by_index(
-			0, mat_index ); // @@@@@
+			get_synapse( k )->get_object(), 0, mat_index ); // @@@@@
 		}
 		IVP_ASSERT( mtl[k] );
 	}

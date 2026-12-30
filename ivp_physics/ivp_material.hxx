@@ -106,6 +106,7 @@ class IVP_Material_Manager
 	IVP_BOOL delete_on_env_delete; // see deconstructor
 public:
 	[[nodiscard]] virtual IVP_Material *get_material_by_index(
+	IVP_Real_Object   *pObject,
 	const IVP_U_Point *world_position,
 	int                index ); // returns the material, if material index in
 								// compact_triangle != 0

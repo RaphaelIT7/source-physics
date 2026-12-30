@@ -32,6 +32,7 @@ IVP_Material_Manager::IVP_Material_Manager( IVP_BOOL delete_on_env_delete_in )
 IVP_Material::~IVP_Material() {}
 
 IVP_Material *IVP_Material_Manager::get_material_by_index(
+IVP_Real_Object * /*pObject*/,
 const IVP_U_Point * /*world_position*/,
 int /*index*/ )
 {   // returns the material, if material index in
